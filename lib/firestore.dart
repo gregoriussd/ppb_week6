@@ -4,10 +4,12 @@ class FirestoreService{
 
   final CollectionReference notes = FirebaseFirestore.instance.collection('notes');
 
-  Future<void> addNote(String title, String content) {
+  Future<void> addNote(String title, String content, String label, DateTime noteDate) {
     return notes.add({
       'title': title,
       'content': content,
+      'label': label,
+      'noteDate': Timestamp.fromDate(noteDate),
       'createdAt': Timestamp.now(),
     });
   }
@@ -16,11 +18,13 @@ class FirestoreService{
     return notes.orderBy('createdAt', descending: true).snapshots();
   }
 
-  Future<void> updateNote(String id, String title, String content) {
+  Future<void> updateNote(String id, String title, String content, String label, DateTime noteDate) {
     return notes.doc(id).update({
       'title': title,
       'content': content,
-      'createdAt': Timestamp.now(),
+      'label': label,
+      'noteDate': Timestamp.fromDate(noteDate),
+      'updatedAt': Timestamp.now(),
     });
   }
 

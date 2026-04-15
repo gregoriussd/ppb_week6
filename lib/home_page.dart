@@ -12,15 +12,29 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final titleTextController = TextEditingController();
   final contentTextController = TextEditingController();
+  final labelTextController = TextEditingController();
+  DateTime selectedNoteDate = DateTime.now();
 
   final FirestoreService firestoreService = FirestoreService();
 
-  void openNoteBox({String? docId, String? existingTitle, String? existingNote}) async {
-    if (docId != null) {
+  String formatDate(DateTime date) {
+    final dd = date.day.toString().padLeft(2, '0');
+    final mm = date.month.toString().padLeft(2, '0');
+    final yyyy = date.year.toString();
+    return '$dd/$mm/$yyyy';
+  }
 
+  void openNoteBox({String? docId, String? existingTitle, String? existingNote, String? existingLabel, Timestamp? existingDate}) async {
+    if (docId != null) {
       titleTextController.text = existingTitle ?? '';
       contentTextController.text = existingNote ?? '';
-
+      labelTextController.text = existingLabel ?? '';
+      selectedNoteDate = existingDate != null ? existingDate.toDate() : DateTime.now();
+    } else {
+      titleTextController.clear();
+      contentTextController.clear();
+      labelTextController.clear();
+      selectedNoteDate = DateTime.now();
     }
 
     showDialog(
@@ -40,6 +54,35 @@ class _HomePageState extends State<HomePage> {
                 decoration: InputDecoration(labelText: "Content"),
                 controller: contentTextController,
               ),
+              const SizedBox(height: 10),
+              TextField(
+                decoration: const InputDecoration(labelText: "Label"),
+                controller: labelTextController,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text("Date: ${formatDate(selectedNoteDate)}"),
+                  ),
+                  TextButton(
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: selectedNoteDate,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          selectedNoteDate = picked;
+                        });
+                      }
+                    },
+                    child: const Text("Pick date"),
+                  ),
+                ],
+              ),
             ],
           ),
           actions: [
@@ -49,16 +92,22 @@ class _HomePageState extends State<HomePage> {
                   firestoreService.addNote(
                     titleTextController.text,
                     contentTextController.text,
+                    labelTextController.text,
+                    selectedNoteDate,
                   );
                 } else {
                   firestoreService.updateNote(
                     docId,
                     titleTextController.text,
                     contentTextController.text,
+                    labelTextController.text,
+                    selectedNoteDate,
                   );
                 }
                 titleTextController.clear();
                 contentTextController.clear();
+                labelTextController.clear();
+                selectedNoteDate = DateTime.now();
 
                 Navigator.pop(context);
               },
@@ -68,6 +117,14 @@ class _HomePageState extends State<HomePage> {
         );
       },
     );
+  }
+
+  @override
+  void dispose() {
+    titleTextController.dispose();
+    contentTextController.dispose();
+    labelTextController.dispose();
+    super.dispose();
   }
 
   @override
@@ -104,17 +161,27 @@ class _HomePageState extends State<HomePage> {
                 document.data() as Map<String, dynamic>;
                 String noteTitle = data['title'];
                 String noteContent = data['content'];
+                String noteLabel = data['label'];
+                Timestamp noteDateTs = data['noteDate'];
+                DateTime noteDateTime = noteDateTs.toDate();
 
                 return ListTile(
                   title: Text(noteTitle),
-                  subtitle: Text(noteContent),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(noteContent),
+                      Text("Label: $noteLabel"),
+                      Text("Date: ${formatDate(noteDateTime)}"),
+                    ],
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
                         icon: Icon(Icons.edit),
                         onPressed: () {
-                          openNoteBox(docId: docId, existingNote: noteContent, existingTitle: noteTitle);
+                          openNoteBox(docId: docId, existingNote: noteContent, existingTitle: noteTitle, existingLabel: noteLabel, existingDate: noteDateTs);
                         },
                       ),
                       IconButton(
