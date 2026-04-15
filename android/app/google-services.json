@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "669073661604",
+    "project_id": "fir-crud-basics-8ca06",
+    "storage_bucket": "fir-crud-basics-8ca06.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:669073661604:android:573ca5445833c8b98ed031",
+        "android_client_info": {
+          "package_name": "com.example.ppb_week5_3"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqQ5FI3CATbL6WZcH2S2zYTTveO1BfJ1U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:669073661604:android:194a71583462461c8ed031",
+        "android_client_info": {
+          "package_name": "com.example.ppb_week6"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqQ5FI3CATbL6WZcH2S2zYTTveO1BfJ1U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
